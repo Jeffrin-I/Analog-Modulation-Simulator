@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analog Modulation Simulator</title>
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --accent: #2563eb;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 12px 18px;
+        }
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0; font-size: 1.25rem; }
+        header span { font-size: 0.85rem; opacity: 0.9; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+        .sidebar {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .section-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .tab-btn {
+            padding: 9px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: 0.15s;
+        }
+        .tab-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        .eq-box {
+            background: #eff6ff;
+            border-left: 3px solid var(--accent);
+            padding: 8px 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #1e40af;
+            border-radius: 4px;
+            margin-bottom: 14px;
+        }
+        .control-row {
+            margin-bottom: 11px;
+        }
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        .val-badge {
+            background: #e2e8f0;
+            padding: 1px 7px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #0f172a;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+        select {
+            width: 100%;
+            padding: 7px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.88rem;
+        }
+        .generate-btn {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 6px;
+        }
+        .generate-btn:hover { background: #047857; }
+
+        .plots-area {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .plot-card {
+            background: var(--card);
+            padding: 10px 14px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        @media (max-width: 900px) {
+            .dashboard { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Analog Modulation Techniques Simulator</h1>
+    <span>19EC420 - Analog Communication | Saveetha Engineering College</span>
+</header>
+
+<div class="dashboard">
+    <!-- Left Control Panel -->
+    <div class="sidebar">
+        <span class="section-label">1. Select Modulation Technique</span>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="selectModulation('AM', this)">AM</button>
+            <button class="tab-btn" onclick="selectModulation('FM', this)">FM</button>
+            <button class="tab-btn" onclick="selectModulation('DSBSC', this)">DSB-SC</button>
+            <button class="tab-btn" onclick="selectModulation('SSBSC', this)">SSB-SC</button>
+        </div>
+
+        <div class="eq-box" id="eqDisplay">s(t) = Ac[1 + μ·cos(2πfmt)]cos(2πfct)</div>
+
+        <span class="section-label">2. Adjust Signal Parameters</span>
+        
+        <div class="control-row">
+            <div class="control-header">
+                <span>Message Amplitude (Am)</span>
+                <span class="val-badge" id="amVal">1.0 V</span>
+            </div>
+            <input type="range" id="am" min="0.5" max="5" step="0.5" value="1" oninput="updatePlots()">
+        </div>
+
+        <div class="control-row">
+            <div class="control-header">
+                <span>Message Frequency (fm)</span>
+                <span class="val-badge" id="fmVal">5 Hz</span>
+            </div>
+            <input type="range" id="fm" min="2" max="20" step="1" value="5" oninput="updatePlots()">
+        </div>
+
+        <div class="control-row">
+            <div class="control-header">
+                <span>Carrier Amplitude (Ac)</span>
+                <span class="val-badge" id="acVal">1.0 V</span>
+            </div>
+            <input type="range" id="ac" min="0.5" max="5" step="0.5" value="1" oninput="updatePlots()">
+        </div>
+
+        <div class="control-row">
+            <div class="control-header">
+                <span>Carrier Frequency (fc)</span>
+                <span class="val-badge" id="fcVal">50 Hz</span>
+            </div>
+            <input type="range" id="fc" min="20" max="150" step="5" value="50" oninput="updatePlots()">
+        </div>
+
+        <div class="control-row" id="modIndexGroup">
+            <div class="control-header">
+                <span id="modIndexLabel">Modulation Index (μ)</span>
+                <span class="val-badge" id="modVal">0.8</span>
+            </div>
+            <input type="range" id="modIndex" min="0.1" max="10" step="0.1" value="0.8" oninput="updatePlots()">
+        </div>
+
+        <div class="control-row" id="ssbSidebandGroup" style="display: none;">
+            <div class="control-header"><span>Sideband Selection</span></div>
+            <select id="sideband" onchange="updatePlots()">
+                <option value="USB">Upper Sideband (USB)</option>
+                <option value="LSB">Lower Sideband (LSB)</option>
+            </select>
+        </div>
+
+        <div class="control-row">
+            <div class="control-header">
+                <span>Sampling Rate (fs)</span>
+                <span class="val-badge" id="fsVal">2000 Hz</span>
+            </div>
+            <input type="range" id="fs" min="500" max="5000" step="500" value="2000" oninput="updatePlots()">
+        </div>
+
+        <button class="generate-btn" onclick="updatePlots()">Generate Waveform</button>
+    </div>
+
+    <!-- Right Plots Panel -->
+    <div class="plots-area">
+        <div class="plot-card">
+            <div id="inputPlot" style="height: 255px;"></div>
+        </div>
+        <div class="plot-card">
+            <div id="outputPlot" style="height: 285px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentMod = 'AM';
+
+    const equations = {
+        'AM': 's(t) = Ac[1 + μ·cos(2πfmt)]cos(2πfct)',
+        'FM': 's(t) = Ac·cos(2πfct + β·sin(2πfmt))',
+        'DSBSC': 's(t) = Am·Ac·cos(2πfmt)·cos(2πfct)',
+        'SSBSC': 's(t) = Am·Ac[cos(2πfct)cos(2πfmt) ∓ sin(2πfct)sin(2πfmt)]'
+    };
+
+    function selectModulation(type, btnElement) {
+        currentMod = type;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+        document.getElementById('eqDisplay').innerText = equations[type];
+
+        const modGroup = document.getElementById('modIndexGroup');
+        const modLabel = document.getElementById('modIndexLabel');
+        const modInput = document.getElementById('modIndex');
+        const ssbGroup = document.getElementById('ssbSidebandGroup');
+
+        if (type === 'AM') {
+            modGroup.style.display = 'block';
+            ssbGroup.style.display = 'none';
+            modLabel.innerText = 'Modulation Index (μ)';
+            modInput.max = 2.0;
+            modInput.value = 0.8;
+        } else if (type === 'FM') {
+            modGroup.style.display = 'block';
+            ssbGroup.style.display = 'none';
+            modLabel.innerText = 'Modulation Index (β)';
+            modInput.max = 10.0;
+            modInput.value = 5.0;
+        } else if (type === 'DSBSC') {
+            modGroup.style.display = 'none';
+            ssbGroup.style.display = 'none';
+        } else if (type === 'SSBSC') {
+            modGroup.style.display = 'none';
+            ssbGroup.style.display = 'block';
+        }
+        updatePlots();
+    }
+
+    function updatePlots() {
+        const Am = parseFloat(document.getElementById('am').value);
+        const fm = parseFloat(document.getElementById('fm').value);
+        const Ac = parseFloat(document.getElementById('ac').value);
+        const fc = parseFloat(document.getElementById('fc').value);
+        const modIndex = parseFloat(document.getElementById('modIndex').value);
+        const fs = parseFloat(document.getElementById('fs').value);
+        const sideband = document.getElementById('sideband').value;
+
+        // Update live value badges
+        document.getElementById('amVal').innerText = Am.toFixed(1) + ' V';
+        document.getElementById('fmVal').innerText = fm + ' Hz';
+        document.getElementById('acVal').innerText = Ac.toFixed(1) + ' V';
+        document.getElementById('fcVal').innerText = fc + ' Hz';
+        document.getElementById('modVal').innerText = modIndex.toFixed(1);
+        document.getElementById('fsVal').innerText = fs + ' Hz';
+
+        const duration = 2 / fm;
+        const dt = 1 / fs;
+        const t = [], m_t = [], c_t = [], s_t = [];
+
+        for (let time = 0; time <= duration; time += dt) {
+            t.push(time);
+            const msg = Am * Math.cos(2 * Math.PI * fm * time);
+            const car = Ac * Math.cos(2 * Math.PI * fc * time);
+            m_t.push(msg);
+            c_t.push(car);
+
+            let modSignal = 0;
+            if (currentMod === 'AM') {
+                modSignal = Ac * (1 + modIndex * Math.cos(2 * Math.PI * fm * time)) * Math.cos(2 * Math.PI * fc * time);
+            } else if (currentMod === 'FM') {
+                modSignal = Ac * Math.cos(2 * Math.PI * fc * time + modIndex * Math.sin(2 * Math.PI * fm * time));
+            } else if (currentMod === 'DSBSC') {
+                modSignal = msg * car;
+            } else if (currentMod === 'SSBSC') {
+                const t1 = Math.cos(2 * Math.PI * fc * time) * Math.cos(2 * Math.PI * fm * time);
+                const t2 = Math.sin(2 * Math.PI * fc * time) * Math.sin(2 * Math.PI * fm * time);
+                modSignal = (sideband === 'USB') ? (Am * Ac * (t1 - t2)) : (Am * Ac * (t1 + t2));
+            }
+            s_t.push(modSignal);
+        }
+
+        Plotly.newPlot('inputPlot', [
+            { x: t, y: c_t, mode: 'lines', name: 'Carrier c(t)', line: { color: '#94a3b8', width: 1, dash: 'dot' } },
+            { x: t, y: m_t, mode: 'lines', name: 'Message m(t)', line: { color: '#dc2626', width: 2.5 } }
+        ], {
+            title: { text: 'Input Waveforms: Message m(t) & Carrier c(t)', font: { size: 14 } },
+            xaxis: { title: 'Time (s)' },
+            yaxis: { title: 'Amplitude (V)' },
+            margin: { t: 35, b: 35, l: 45, r: 15 },
+            legend: { orientation: 'h', y: 1.15 }
+        }, { responsive: true, displayModeBar: false });
+
+        Plotly.newPlot('outputPlot', [
+            { x: t, y: s_t, mode: 'lines', name: `${currentMod} Output s(t)`, line: { color: '#2563eb', width: 2 } }
+        ], {
+            title: { text: `Modulated Output Waveform: ${currentMod}`, font: { size: 14 } },
+            xaxis: { title: 'Time (s)' },
+            yaxis: { title: 'Amplitude (V)' },
+            margin: { t: 35, b: 35, l: 45, r: 15 },
+            legend: { orientation: 'h', y: 1.15 }
+        }, { responsive: true, displayModeBar: false });
+    }
+
+    window.onload = updatePlots;
+</script>
+</body>
+</html>
