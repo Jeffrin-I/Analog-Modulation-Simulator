@@ -3,55 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analog Modulation Simulator</title>
+    <title>Analog Modulation Simulator | Sabari S</title>
     <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
     <style>
         :root {
-            --primary: #1e3a8a;
-            --accent: #2563eb;
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #0f172a;
+            --bg-main: #090d16;
+            --bg-card: #111827;
+            --bg-elevated: #1e293b;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --accent-cyan: #38bdf8;
+            --accent-blue: #2563eb;
+            --accent-gold: #f59e0b;
+            --accent-emerald: #10b981;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
         }
         * { box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 45%),
+                radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.06) 0px, transparent 45%);
+            color: var(--text-primary);
             margin: 0;
-            padding: 12px 18px;
+            padding: 14px 20px;
+            min-height: 100vh;
         }
         header {
-            background: linear-gradient(135deg, #1e3a8a, #2563eb);
-            color: white;
-            padding: 12px 20px;
-            border-radius: 10px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border: 1px solid var(--border-subtle);
+            padding: 14px 22px;
+            border-radius: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 14px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
         }
-        header h1 { margin: 0; font-size: 1.25rem; }
-        header span { font-size: 0.85rem; opacity: 0.9; }
+        .header-title h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #f8fafc, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-title p {
+            margin: 3px 0 0;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+        .student-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+        .student-badge div {
+            display: flex;
+            flex-direction: column;
+        }
+        .student-name {
+            font-weight: 700;
+            color: var(--accent-cyan);
+            font-size: 0.88rem;
+        }
+        .student-meta {
+            color: var(--text-secondary);
+            font-family: 'Consolas', monospace;
+            font-size: 0.76rem;
+        }
 
         .dashboard {
             display: grid;
-            grid-template-columns: 360px 1fr;
+            grid-template-columns: 365px 1fr;
             gap: 16px;
             align-items: start;
         }
         .sidebar {
-            background: var(--card);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
             padding: 16px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
         }
         .section-label {
-            font-size: 0.78rem;
+            font-size: 0.72rem;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #64748b;
+            letter-spacing: 0.8px;
+            color: var(--accent-cyan);
             font-weight: 700;
             margin-bottom: 8px;
             display: block;
@@ -64,30 +111,36 @@
         }
         .tab-btn {
             padding: 9px;
-            border: 1.5px solid #cbd5e1;
-            background: #f8fafc;
-            color: #334155;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
             font-weight: 600;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
-            font-size: 0.88rem;
-            transition: 0.15s;
+            font-size: 0.86rem;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--text-primary);
         }
         .tab-btn.active {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: white;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: var(--accent-cyan);
+            color: #ffffff;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
         }
         .eq-box {
-            background: #eff6ff;
-            border-left: 3px solid var(--accent);
-            padding: 8px 10px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #1e40af;
-            border-radius: 4px;
-            margin-bottom: 14px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-left: 3px solid var(--accent-gold);
+            padding: 9px 11px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #fde68a;
+            border-radius: 6px;
+            margin-bottom: 15px;
         }
         .control-row {
             margin-bottom: 11px;
@@ -95,42 +148,58 @@
         .control-header {
             display: flex;
             justify-content: space-between;
-            font-size: 0.84rem;
-            font-weight: 600;
-            margin-bottom: 3px;
+            align-items: center;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            margin-bottom: 4px;
         }
         .val-badge {
-            background: #e2e8f0;
-            padding: 1px 7px;
-            border-radius: 4px;
-            font-family: monospace;
-            color: #0f172a;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 1px 8px;
+            border-radius: 5px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            font-weight: 600;
         }
         input[type="range"] {
             width: 100%;
-            accent-color: var(--accent);
+            accent-color: var(--accent-cyan);
             cursor: pointer;
+            height: 5px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
         }
         select {
             width: 100%;
-            padding: 7px;
-            border-radius: 6px;
-            border: 1px solid #cbd5e1;
-            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 7px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            outline: none;
         }
         .generate-btn {
-            background: #059669;
-            color: white;
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #ffffff;
             border: none;
             padding: 10px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 600;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             width: 100%;
-            margin-top: 6px;
+            margin-top: 8px;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-        .generate-btn:hover { background: #047857; }
+        .generate-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+        }
 
         .plots-area {
             display: flex;
@@ -138,12 +207,13 @@
             gap: 14px;
         }
         .plot-card {
-            background: var(--card);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
             padding: 10px 14px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
         }
-        @media (max-width: 900px) {
+        @media (max-width: 920px) {
             .dashboard { grid-template-columns: 1fr; }
         }
     </style>
@@ -151,14 +221,22 @@
 <body>
 
 <header>
-    <h1>Analog Modulation Techniques Simulator</h1>
-    <span>19EC420 - Analog Communication | Saveetha Engineering College</span>
+    <div class="header-title">
+        <h1>Analog Modulation Techniques Simulator</h1>
+        <p>19EC420 – Analog Communication | Saveetha Engineering College</p>
+    </div>
+    <div class="student-badge">
+        <div>
+            <span class="student-name">Sabari S &bull; 212225060235</span>
+            <span class="student-meta">B.E. ECE &bull; Slot: T2-T48</span>
+        </div>
+    </div>
 </header>
 
 <div class="dashboard">
     <!-- Left Control Panel -->
     <div class="sidebar">
-        <span class="section-label">1. Select Modulation Technique</span>
+        <span class="section-label">1. Modulation Scheme</span>
         <div class="tabs">
             <button class="tab-btn active" onclick="selectModulation('AM', this)">AM</button>
             <button class="tab-btn" onclick="selectModulation('FM', this)">FM</button>
@@ -168,7 +246,7 @@
 
         <div class="eq-box" id="eqDisplay">s(t) = Ac[1 + μ·cos(2πfmt)]cos(2πfct)</div>
 
-        <span class="section-label">2. Adjust Signal Parameters</span>
+        <span class="section-label">2. Signal Parameters</span>
         
         <div class="control-row">
             <div class="control-header">
@@ -207,7 +285,7 @@
                 <span id="modIndexLabel">Modulation Index (μ)</span>
                 <span class="val-badge" id="modVal">0.8</span>
             </div>
-            <input type="range" id="modIndex" min="0.1" max="10" step="0.1" value="0.8" oninput="updatePlots()">
+            <input type="range" id="modIndex" min="0.1" max="2.0" step="0.1" value="0.8" oninput="updatePlots()">
         </div>
 
         <div class="control-row" id="ssbSidebandGroup" style="display: none;">
@@ -292,7 +370,6 @@
         const fs = parseFloat(document.getElementById('fs').value);
         const sideband = document.getElementById('sideband').value;
 
-        // Update live value badges
         document.getElementById('amVal').innerText = Am.toFixed(1) + ' V';
         document.getElementById('fmVal').innerText = fm + ' Hz';
         document.getElementById('acVal').innerText = Ac.toFixed(1) + ' V';
@@ -326,25 +403,37 @@
             s_t.push(modSignal);
         }
 
+        const baseLayout = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: '#0b1120',
+            font: { color: '#cbd5e1', family: 'Inter, Segoe UI, sans-serif' },
+            xaxis: {
+                title: 'Time (s)',
+                gridcolor: 'rgba(148, 163, 184, 0.12)',
+                zerolinecolor: 'rgba(148, 163, 184, 0.25)'
+            },
+            yaxis: {
+                title: 'Amplitude (V)',
+                gridcolor: 'rgba(148, 163, 184, 0.12)',
+                zerolinecolor: 'rgba(148, 163, 184, 0.25)'
+            },
+            margin: { t: 38, b: 36, l: 48, r: 16 },
+            legend: { orientation: 'h', y: 1.16 }
+        };
+
         Plotly.newPlot('inputPlot', [
-            { x: t, y: c_t, mode: 'lines', name: 'Carrier c(t)', line: { color: '#94a3b8', width: 1, dash: 'dot' } },
-            { x: t, y: m_t, mode: 'lines', name: 'Message m(t)', line: { color: '#dc2626', width: 2.5 } }
+            { x: t, y: c_t, mode: 'lines', name: 'Carrier c(t)', line: { color: '#475569', width: 1.2, dash: 'dot' } },
+            { x: t, y: m_t, mode: 'lines', name: 'Message m(t)', line: { color: '#f59e0b', width: 2.5 } }
         ], {
-            title: { text: 'Input Waveforms: Message m(t) & Carrier c(t)', font: { size: 14 } },
-            xaxis: { title: 'Time (s)' },
-            yaxis: { title: 'Amplitude (V)' },
-            margin: { t: 35, b: 35, l: 45, r: 15 },
-            legend: { orientation: 'h', y: 1.15 }
+            ...baseLayout,
+            title: { text: 'Input Signals: Message m(t) & Carrier c(t)', font: { size: 14, color: '#f8fafc' } }
         }, { responsive: true, displayModeBar: false });
 
         Plotly.newPlot('outputPlot', [
-            { x: t, y: s_t, mode: 'lines', name: `${currentMod} Output s(t)`, line: { color: '#2563eb', width: 2 } }
+            { x: t, y: s_t, mode: 'lines', name: `${currentMod} Output s(t)`, line: { color: '#38bdf8', width: 2.2 } }
         ], {
-            title: { text: `Modulated Output Waveform: ${currentMod}`, font: { size: 14 } },
-            xaxis: { title: 'Time (s)' },
-            yaxis: { title: 'Amplitude (V)' },
-            margin: { t: 35, b: 35, l: 45, r: 15 },
-            legend: { orientation: 'h', y: 1.15 }
+            ...baseLayout,
+            title: { text: `Modulated Output Waveform: ${currentMod}`, font: { size: 14, color: '#f8fafc' } }
         }, { responsive: true, displayModeBar: false });
     }
 
